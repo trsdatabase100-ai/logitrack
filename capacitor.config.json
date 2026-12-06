@@ -1,1 +1,15 @@
+{
+  "appId": "com.trsbdg.logitrack",
+  "appName": "LogiTrack Maps",
+  "webDir": "www",
+  "server": {
+    "url": "https://trsbdg-ct.rf.gd/",
+    "cleartext": true
+  },
+  "plugins": {
+    "BackgroundGeolocation": {
+      "requestPermissions": true
+    }
+  }
+}
 
