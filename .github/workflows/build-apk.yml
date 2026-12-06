@@ -1,9 +1,9 @@
 name: Build Android APK (Background GPS)
-on:
+​on:
 push:
 branches: [ main, master ]
 workflow_dispatch:
-jobs:
+​jobs:
 build-apk:
 runs-on: ubuntu-latest
 steps:
@@ -17,11 +17,24 @@ distribution: 'temurin'
 java-version: '17'
 - uses: android-actions/setup-android@v3
 - name: Setup Capacitor & Background Geolocation
-run: mkdir -p www && echo "<h1>LogiTrack Maps</h1>" > www/index.html && npm init -y && npm install @capacitor/core@5.7.8 @capacitor/cli@5.7.8 @capacitor/android@5.7.8 @capacitor-community/background-geolocation@1.2.15 && npx cap init "LogiTrack Maps" "com.trsbdg.logitrack" --web-dir=www && node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("capacitor.config.json"));c.server={url:"https://trsbdg-ct.rf.gd/",cleartext:true};fs.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2));' && npx cap add android
+run: |
+rm -f package.json package-lock.json capacitor.config.json
+mkdir -p www
+echo "<h1>LogiTrack Maps</h1>" > www/index.html
+npm init -y
+npm install @capacitor/core@5.7.8 @capacitor/cli@5.7.8 @capacitor/android@5.7.8 @capacitor-community/background-geolocation@1.2.15
+npx cap init "LogiTrack Maps" "com.trsbdg.logitrack" --web-dir=www
+node -e 'const fs=require("fs");const c=JSON.parse(fs.readFileSync("capacitor.config.json"));c.server={url:"https://trsbdg-ct.rf.gd/",cleartext:true};fs.writeFileSync("capacitor.config.json",JSON.stringify(c,null,2));'
+npx cap add android
 - name: Add Permissions & Sync
-run: node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");const perms=["ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","ACCESS_BACKGROUND_LOCATION","FOREGROUND_SERVICE","FOREGROUND_SERVICE_LOCATION"].map(n=><uses-permission android:name="android.permission.${n}" />).join("\n");fs.writeFileSync(p,x.replace("<application",perms+"\n<application"));' && npx cap sync android
+run: |
+node -e 'const fs=require("fs"),p="android/app/src/main/AndroidManifest.xml";let x=fs.readFileSync(p,"utf8");const perms=["ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","ACCESS_BACKGROUND_LOCATION","FOREGROUND_SERVICE","FOREGROUND_SERVICE_LOCATION"].map(n=><uses-permission android:name="android.permission.${n}" />).join("\n");fs.writeFileSync(p,x.replace("<application",perms+"\n<application"));'
+npx cap sync android
 - name: Build Debug APK
-run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+run: |
+cd android
+chmod +x gradlew
+./gradlew assembleDebug
 - uses: actions/upload-artifact@v4
 with:
 name: LogiTrack-Maps-BackgroundGPS-APK
